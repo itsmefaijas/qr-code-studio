@@ -1,0 +1,1 @@
+{ "name": "qr-code-studio", "version": "1.0.0", "description": "Offline QR code maker", "license": "MIT", "author": "Faijas Thacharakkal", "private": true, "main": "payloads.js", "scripts": { "test": "node --test" } }
