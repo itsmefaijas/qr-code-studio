@@ -100,3 +100,13 @@ textarea{width:100%;min-height:5rem;padding:.6rem;border:1px solid var(--line);b
 canvas{width:100%;max-width:360px;height:auto;display:block;margin:0 auto;border-radius:10px}
 .payload{font:13px/1.4 ui-monospace,Menlo,monospace;word-break:break-all;color:var(--muted)}
 .warn{color:var(--err)}
+
+/* v3 features */
+#cv{max-width:100%;height:auto}
+.sheet{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:1rem;margin-top:1rem}
+.sheet figure{margin:0;text-align:center;border:1px dashed var(--line);border-radius:12px;padding:.6rem;break-inside:avoid}
+.sheet .q{background:#fff;border-radius:8px}.sheet svg{display:block;width:100%;height:auto}
+.sheet figcaption{font-weight:650;font-size:.9rem;margin-top:.4rem;word-break:break-word}
+.layout .wide{grid-column:1/-1}
+@media print{body.print-sheet>*:not(main){display:none!important}body.print-sheet main>*:not(.wide){display:none!important}
+  body.print-sheet .wide>*:not(.sheet){display:none!important}body.print-sheet .sheet{grid-template-columns:repeat(3,1fr)}}

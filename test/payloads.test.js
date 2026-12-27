@@ -30,3 +30,18 @@ test('contrast and QR size grows with data', () => {
   assert.ok(P.contrast('#777777', '#888888') < 1.5);
   assert.ok(QR.matrix('x'.repeat(200)).length > QR.matrix('x').length);
 });
+
+test('contact card and calendar event', () => {
+  const v = P.build('vcard', { name: 'Sara, Co', phone: '+968 9000 0000', url: 'acme.om' });
+  assert.ok(v.startsWith('BEGIN:VCARD\nVERSION:3.0\nN:Sara\\, Co;;;;'));
+  assert.ok(v.includes('TEL;TYPE=CELL:+96890000000') && v.includes('URL:https://acme.om'));
+  assert.throws(() => P.build('vcard', {}));
+  const e = P.build('event', { title: 'Open day; free', start: '2027-02-01T10:00', end: '2027-02-01T13:30', place: 'Sohar' });
+  assert.equal(e, 'BEGIN:VEVENT\nSUMMARY:Open day\\; free\nDTSTART:20270201T100000\nDTEND:20270201T133000\nLOCATION:Sohar\nEND:VEVENT');
+  assert.throws(() => P.build('event', { start: '2027-02-01T10:00', end: '2027-01-01T10:00' }));
+});
+
+test('batch makes one code per line with optional labels', () => {
+  const b = P.batch('example.com/t1 | Table 1\n\nhttps://x.co', 'url');
+  assert.deepEqual(b, [{ label: 'Table 1', payload: 'https://example.com/t1' }, { label: 'https://x.co', payload: 'https://x.co' }]);
+});

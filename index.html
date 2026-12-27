@@ -30,6 +30,7 @@
         <label class="field"><span>Error correction</span><select id="ecc"><option value="L">Low (7%)</option><option value="M" selected>Medium (15%)</option><option value="Q">Quartile (25%)</option><option value="H">High (30%)</option></select></label>
         <label class="field"><span>Logo in the middle (optional)</span><input type="file" id="logo" accept="image/*"></label>
       </div>
+      <label class="field"><span>Words under the code (optional)</span><input id="caption" maxlength="40" placeholder="Scan for our menu"></label>
       <p class="warn" id="warn"></p>
     </section>
     <section class="card" aria-live="polite">
@@ -37,6 +38,23 @@
       <p class="payload" id="payload"></p>
       <div class="actions"><button type="button" id="png">Download PNG</button><button type="button" id="svg">Download SVG</button></div>
       <p class="muted">Always scan the code with your phone before you print it.</p>
+    </section>
+    <section class="card" id="recentCard" hidden>
+      <h2>Recent codes</h2>
+      <div class="tabs" id="recent"></div>
+      <div class="actions"><button type="button" id="clearRecent">Clear recent</button></div>
+    </section>
+    <section class="card wide">
+      <h2>A sheet of many codes</h2>
+      <p class="muted">One per line. Add a label after a bar, for example <code>example.com/table-1 | Table 1</code>. Up to 60 codes.</p>
+      <div class="row">
+        <label class="field"><span>Each line is</span><select id="batchType"><option value="url">A link</option><option value="text">Plain text</option></select></label>
+        <div></div>
+      </div>
+      <label class="field"><span>Lines</span><textarea id="batch" rows="4"></textarea></label>
+      <div class="actions"><button type="button" id="makeSheet">Make the sheet</button><button type="button" id="printSheet" hidden>Print the sheet</button></div>
+      <p class="muted" id="sheetMsg" role="status"></p>
+      <div class="sheet" id="sheet"></div>
     </section>
   </main>
   <footer>Built by Faijas Thacharakkal · <a href="https://github.com/itsmefaijas/qr-code-studio">Source on GitHub</a> · MIT · QR by qrcode-generator (MIT) · <a href="https://github.com/itsmefaijas">More projects</a></footer>

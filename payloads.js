@@ -24,6 +24,28 @@
       if (!isFinite(la) || !isFinite(lo) || Math.abs(la) > 90 || Math.abs(lo) > 180) throw new Error('Latitude must be -90..90 and longitude -180..180');
       return 'geo:' + la + ',' + lo;
     },
+    vcard: function (d) {
+      var e = function (v) { return String(v || '').replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/([,;])/g, '\\$1'); };
+      if (!d.name) throw new Error('Enter a name for the contact');
+      var L = ['BEGIN:VCARD', 'VERSION:3.0', 'N:' + e(d.name) + ';;;;', 'FN:' + e(d.name)];
+      if (d.org) L.push('ORG:' + e(d.org));
+      if (d.phone) L.push('TEL;TYPE=CELL:' + digits(d.phone));
+      if (d.email) L.push('EMAIL:' + e(d.email));
+      if (d.url) L.push('URL:' + e(B.url({ url: d.url })));
+      L.push('END:VCARD');
+      return L.join('\n');
+    },
+    event: function (d) {
+      function stamp(v) {
+        var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(String(v || ''));
+        if (!m) throw new Error('Pick a start and end date and time');
+        return m[1] + m[2] + m[3] + 'T' + m[4] + m[5] + '00';
+      }
+      var a = stamp(d.start), b = stamp(d.end || d.start);
+      if (b < a) throw new Error('The event ends before it starts');
+      var e = function (v) { return String(v || '').replace(/([,;\\])/g, '\\$1').replace(/\n/g, '\\n'); };
+      return ['BEGIN:VEVENT', 'SUMMARY:' + e(d.title || 'Event'), 'DTSTART:' + a, 'DTEND:' + b].concat(d.place ? ['LOCATION:' + e(d.place)] : []).concat(['END:VEVENT']).join('\n');
+    },
     whatsapp: function (d) { return 'https://wa.me/' + String(d.phone || '').replace(/\D/g, '') + (d.message ? '?text=' + encodeURIComponent(d.message) : ''); }
   };
   function build(type, d) { if (!B[type]) throw new Error('Unknown type'); return B[type](d || {}); }
@@ -32,5 +54,12 @@
     function lum(h) { var c = [1, 3, 5].map(function (i) { var v = parseInt(h.substr(i, 2), 16) / 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; }
     var x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
   }
-  return { build: build, contrast: contrast, TYPES: Object.keys(B) };
+  /** One payload per non-empty line, for a sheet of many codes (links, or plain text with type text). */
+  function batch(text, type) {
+    return String(text || '').split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean).slice(0, 60).map(function (l) {
+      var parts = l.split('|'), value = parts[0].trim(), label = (parts[1] || '').trim();
+      return { label: label || value, payload: type === 'text' ? value : B.url({ url: value }) };
+    });
+  }
+  return { build: build, contrast: contrast, batch: batch, TYPES: Object.keys(B) };
 });
