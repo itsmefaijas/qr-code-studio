@@ -24,4 +24,4 @@ QR encoding uses [qrcode-generator](https://github.com/kazuhikoarase/qrcode-gene
 
 ## License
 
-MIT © Faijas Thacharakkal
+MIT © Faijas · AutoTechServe
